@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>زعرب للكنافة النابلسية · كنافة نابلسية طازة كل يوم</title>
+<meta name="description" content="زعرب للكنافة النابلسية · كنافة وبقلاوة ونمورة طازة كل يوم · الدفع كاش عند الاستلام · الطلب على واتساب 01010205071">
+<meta name="theme-color" content="#FBF4E6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="1-style.css">
+</head>
+<body>
+<header class="bar"><div class="wrap bar-in">
+  <a class="brand" href="index.html"><span class="mark">ز</span>
+    <span><b>زعرب</b><small>للكنافة النابلسية</small></span></a>
+  <nav class="nav">
+    <a href="index.html" class="on">الرئيسية</a>
+    <a href="items.html" class="">الأصناف</a>
+    <a class="pill" href="order.html">اطلب</a>
+  </nav>
+</div></header>
+<main class="hero">
+  <div class="hero-in">
+    <div class="carousel" id="carousel">
+      <div class="ring" aria-hidden="true"></div>
+      <div id="discs"></div>
+    </div>
+    <div class="copy">
+      <p class="eyebrow">نابلسية · شرقية · بقلاوة</p>
+      <h1 class="fname" id="fname">كنافة نابلسية</h1>
+      <p class="fsub" id="fsub">جبنة عكاوي وقطر على الجنب</p>
+      <a class="cta" href="items.html">شوف الأصناف واطلب</a>
+      <p class="hint">الدفع كاش عند الاستلام · الطلب على واتساب
+        <a href="https://wa.me/201010205071">01010205071</a></p>
+    </div>
+  </div>
+</main>
+<script>
+const P = [{"n": "كنافة نابلسية", "s": "جبنة عكاوي وقطر على الجنب", "p": "3-hero-kunafa.jpg"}, {"n": "كنافة نابلسية", "s": "سحب الجبنة وهي طازة من الصينية", "p": "4-kunafa-nabulsi.jpg"}, {"n": "جلاش بالقشطة", "s": "قشطة بلدي وفستق حلبي", "p": "5-kunafa-qishta.jpg"}, {"n": "بقلاوة أصابع", "s": "سوداني ومكسرات", "p": "2-baklava.jpg"}, {"n": "نمورة بالقرفة", "s": "سميد وجوز هند وقرفة", "p": "6-namoura.jpg"}];
+const wrapEl = document.getElementById('discs');
+const fname = document.getElementById('fname'), fsub = document.getElementById('fsub');
+const carousel = document.getElementById('carousel');
+let rot = 0, count = 0, discs = [], step = 360 / P.length, raf = null;
+
+P.forEach(function(p, i){
+  const d = document.createElement('div');
+  d.className = 'disc';
+  const img = document.createElement('img');
+  img.src = p.p; img.alt = p.n;
+  d.appendChild(img);
+  wrapEl.appendChild(d);
+  discs.push(d);
+});
+
+function radius(){ return carousel.clientWidth * 0.355; }
+
+function place(r){
+  const R = radius();
+  discs.forEach(function(d, i){
+    const a = (i * step + r) * Math.PI / 180;
+    const x = Math.sin(a) * R, y = Math.cos(a) * R;
+    const lift = Math.max(0, Math.cos(a));
+    const sc = 1 + 0.32 * Math.pow(lift, 4);
+    d.style.transform = 'translate(-50%,-50%) translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + sc.toFixed(3) + ')';
+    d.style.zIndex = String(10 + Math.round(lift * 10));
+    d.style.filter = 'brightness(' + (0.9 + 0.1 * lift).toFixed(2) + ')';
+  });
+}
+
+function setCopy(i){
+  fname.classList.add('fade'); fsub.classList.add('fade');
+  setTimeout(function(){
+    fname.textContent = P[i].n; fsub.textContent = P[i].s;
+    fname.classList.remove('fade'); fsub.classList.remove('fade');
+  }, 200);
+}
+
+function easeInOut(t){ return t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2; }
+
+function turn(){
+  count += 1;
+  const from = rot, to = -step * count, dur = 760, t0 = performance.now();
+  setCopy(((count % P.length) + P.length) % P.length);
+  if (raf) cancelAnimationFrame(raf);
+  function frame(now){
+    const t = Math.min(1, (now - t0) / dur);
+    rot = from + (to - from) * easeInOut(t);
+    place(rot);
+    if (t < 1) raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+}
+
+place(0);
+window.addEventListener('resize', function(){ place(rot); });
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  setInterval(turn, 3000);
+} else {
+  setInterval(function(){
+    count += 1; rot = -step * count; place(rot);
+    setCopy(((count % P.length) + P.length) % P.length);
+  }, 4000);
+}
+</script>
+</body>
+</html>
